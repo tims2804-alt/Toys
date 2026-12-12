@@ -1,0 +1,157 @@
+﻿<Page xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Class="Up.ProductsPage" Title="Товары">
+    <Grid x:Name="CatalogPanel">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <Border Background="{DynamicResource SecondaryBrush}" Padding="24,16">
+            <DockPanel>
+                <Button Content="Выйти" Click="LogoutClick" DockPanel.Dock="Right" Margin="18,0,0,0" />
+                <StackPanel DockPanel.Dock="Right" HorizontalAlignment="Right">
+                    <TextBlock x:Name="UserName" Foreground="Black" FontWeight="Bold" />
+                    <TextBlock x:Name="UserRole" Foreground="Black" Margin="0,4,0,0" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal">
+                    <Image x:Name="HeaderLogo" Source="/Up;component/Resources/Logo.png" Width="45" Height="45" Stretch="Uniform" Margin="0,0,14,0" />
+                    <TextBlock Text="Каталог товаров" Foreground="Black" FontSize="26" VerticalAlignment="Center" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+        <Grid x:Name="SearchPanel" Grid.Row="1" Margin="24,20,24,10">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="230" />
+                <ColumnDefinition Width="240" />
+            </Grid.ColumnDefinitions>
+            <StackPanel Margin="0,0,16,0">
+                <TextBlock Text="Поиск по товарам" Margin="0,0,0,6" />
+                <TextBox x:Name="SearchInput" AutomationProperties.Name="Поиск по товарам" TextChanged="SearchChanged" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Margin="0,0,16,0">
+                <TextBlock Text="Фильтр" Margin="0,0,0,6" />
+                <ComboBox x:Name="FilterInput" SelectionChanged="FilterChanged" />
+            </StackPanel>
+            <StackPanel Grid.Column="2">
+                <TextBlock Text="Сортировка" Margin="0,0,0,6" />
+                <ComboBox x:Name="SortInput" SelectionChanged="FilterChanged">
+                    <ComboBoxItem Content="По умолчанию" />
+                    <ComboBoxItem Content="Количество — по возрастанию" />
+                    <ComboBoxItem Content="Количество — по убыванию" />
+                    <ComboBoxItem Content="Цена — по возрастанию" />
+                    <ComboBoxItem Content="Цена — по убыванию" />
+                    <ComboBoxItem Content="Скидка — по возрастанию" />
+                    <ComboBoxItem Content="Скидка — по убыванию" />
+                </ComboBox>
+            </StackPanel>
+        </Grid>
+        <DockPanel Grid.Row="2" Margin="24,10,24,12">
+            <Button x:Name="OrdersButton" Content="Заказы" Click="OrdersClick" DockPanel.Dock="Right" Margin="12,0,0,0" />
+            <StackPanel x:Name="AdminButtons" Orientation="Horizontal" DockPanel.Dock="Right">
+                <Button Content="Добавить товар" Click="AddProductClick" />
+                <Button Content="Изменить" Click="EditProductClick" />
+                <Button Content="Удалить" Click="DeleteProductClick" />
+            </StackPanel>
+            <TextBlock x:Name="CountLabel" VerticalAlignment="Center" Foreground="#62596C" />
+        </DockPanel>
+        <Grid Grid.Row="3" Margin="24,0,24,0">
+            <ListBox x:Name="ProductList" 
+             BorderThickness="0" 
+             Background="Transparent" 
+             ScrollViewer.HorizontalScrollBarVisibility="Disabled" 
+             MouseDoubleClick="ProductDoubleClick">
+
+                <!-- Убираем отступы между элементами, чтобы фон был сплошным -->
+                <ListBox.ItemContainerStyle>
+                    <Style TargetType="ListBoxItem">
+                        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                        <Setter Property="Padding" Value="0" />
+                        <Setter Property="Margin" Value="0" />
+                        <Setter Property="BorderThickness" Value="0" />
+                    </Style>
+                </ListBox.ItemContainerStyle>
+
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <!-- Фон строки (CardBackground) растягивается на всю ширину -->
+                        <Border Background="{Binding CardBackground}" Padding="16, 12">
+                            <Grid>
+                                <!-- 5 колонок: Фото, Название, Описание, Цены, Скидка -->
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="100" />
+                                    <!-- Фото покрупнее -->
+                                    <ColumnDefinition Width="180" />
+                                    <!-- Название -->
+                                    <ColumnDefinition Width="*" />
+                                    <!-- Описание (занимает всё свободное место) -->
+                                    <ColumnDefinition Width="130" />
+                                    <!-- Цены -->
+                                    <ColumnDefinition Width="90" />
+                                    <!-- Скидка -->
+                                </Grid.ColumnDefinitions>
+
+                                <!-- 1. Фото (без белой рамки, побольше) -->
+                                <Image Grid.Column="0" 
+                               Source="{Binding DisplayImage}" 
+                               Height="100" 
+                               Stretch="Uniform" 
+                               VerticalAlignment="Top" 
+                               Margin="0,0,15,0" />
+
+                                <!-- 2. Название товара -->
+                                <TextBlock Grid.Column="1" 
+                                   Text="{Binding Name}" 
+                                   TextWrapping="Wrap" 
+                                   Foreground="{Binding CardForeground}" 
+                                   FontWeight="SemiBold" 
+                                   FontSize="15"
+                                   VerticalAlignment="Top" 
+                                   Margin="0,5,15,0" />
+
+                                <!-- 3. Описание (DetailText) -->
+                                <TextBlock Grid.Column="2" 
+                                   Text="{Binding DetailText}" 
+                                   TextWrapping="Wrap" 
+                                   Foreground="{Binding CardForeground}" 
+                                   VerticalAlignment="Top" 
+                                   Margin="0,5,15,0" />
+
+                                <!-- 4. Цены (Старая сверху красная, Новая снизу жирная) -->
+                                <StackPanel Grid.Column="3" VerticalAlignment="Top" Margin="0,5,0,0">
+                                    <TextBlock Text="{Binding OriginalPriceText}" 
+                                       TextDecorations="Strikethrough" 
+                                       Foreground="Red" 
+                                       HorizontalAlignment="Right" 
+                                       FontSize="13" />
+                                    <TextBlock Text="{Binding PriceText}" 
+                                       Foreground="{Binding CardForeground}" 
+                                       FontWeight="Bold" 
+                                       HorizontalAlignment="Right" 
+                                       FontSize="15" />
+                                </StackPanel>
+
+                                <!-- 5. Скидка -->
+                                <TextBlock Grid.Column="4" 
+                                   Text="{Binding DiscountText}" 
+                                   Foreground="{Binding CardForeground}" 
+                                   VerticalAlignment="Top" 
+                                   Margin="0,5,0,0" 
+                                   HorizontalAlignment="Right" />
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+
+            <TextBlock x:Name="EmptyLabel" 
+               Text="По вашему запросу товары не найдены" 
+               HorizontalAlignment="Center" 
+               VerticalAlignment="Center" 
+               Foreground="#62596C" 
+               Visibility="Collapsed" />
+        </Grid>
+        <TextBlock x:Name="StatusLabel" Grid.Row="4" Margin="24,12" Foreground="#62596C" />
+    </Grid>
+</Page>
